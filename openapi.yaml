@@ -1,0 +1,29 @@
+openapi: 3.0.3
+info:
+  title: Charge Finder User Service
+  version: 1.0.0
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        '200':
+          description: Service is up
+  /api/users/me:
+    get:
+      summary: Get (or create) the signed-in user
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: The user
+        '401':
+          description: Missing or invalid token
+        '500':
+          description: Internal server error
