@@ -4,6 +4,7 @@ import request from 'supertest';
 const mockDb = vi.hoisted(() => ({
   findOrCreateUser: vi.fn(),
   updateUserPreferences: vi.fn(),
+  deleteUser: vi.fn(),
   listVehicles: vi.fn(),
   createVehicle: vi.fn(),
   updateVehicle: vi.fn(),
@@ -24,6 +25,7 @@ vi.mock('jose', () => ({
 }));
 
 import app from '../src/app.js';
+import { deleteUser } from '../src/db/postgres.js';
 
 const AUTH = { Authorization: 'Bearer valid' };
 const VALID_UUID = '11111111-1111-4111-8111-111111111111';
@@ -181,5 +183,13 @@ describe('user-service API', () => {
     expect((await request(app).delete('/api/users/me/favourites/bad').set(AUTH)).status).toBe(400);
     expect((await request(app).delete('/api/users/me/favourites/SWE_00001').set(AUTH)).status).toBe(204);
     expect((await request(app).delete('/api/users/me/favourites/SWE_00001').set(AUTH)).status).toBe(404);
+  });
+
+  it('DELETE /api/users/me deletes the user and returns 204', async () => {
+    mockDb.deleteUser.mockResolvedValue(true);
+
+    const res = await request(app).delete('/api/users/me').set(AUTH);
+    expect(res.status).toBe(204);
+    expect(mockDb.deleteUser).toHaveBeenCalledWith('user-1');
   });
 });

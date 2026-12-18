@@ -12,6 +12,7 @@ import {
   removeFavourite,
   updateUserPreferences,
   updateVehicle,
+  deleteUser,
 } from './db/postgres.js';
 import { requireAuth } from './middleware/auth.js';
 
@@ -54,6 +55,11 @@ app.patch('/api/users/me', requireAuth, async (req, res) => {
       error: 'preferredPayment must be null or a non-empty string (max 50 chars)',
     });
   }
+
+  app.delete('/api/users/me', requireAuth, async (req, res) => {
+    await deleteUser(req.user.sub);
+    return res.status(204).send();
+  });
 
   const normalized = preferredPayment === null ? null : preferredPayment.trim();
   const user = await updateUserPreferences(req.user.sub, normalized);

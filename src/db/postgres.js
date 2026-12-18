@@ -41,8 +41,16 @@ export async function updateUserPreferences(id, preferredPayment) {
   return user;
 }
 
+export async function deleteUser(id) {
+  const deleted = await db
+    .delete(users)
+    .where(eq(users.id, id))
+    .returning({ id: users.id });
+  return deleted.length > 0;
+}
+
 export async function listVehicles(userId) {
-  return db
+  return await db
     .select({
       id: vehicles.id,
       name: vehicles.name,

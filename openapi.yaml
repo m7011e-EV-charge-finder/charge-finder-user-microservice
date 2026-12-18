@@ -105,6 +105,17 @@ paths:
           description: Missing or invalid token
         '500':
           description: Internal server error
+    delete:
+      summary: Permanently delete the signed-in user's profile, vehicles, and favourites
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: User data deleted
+        '401':
+          description: Missing or invalid token
+        '500':
+          description: Internal server error
   /api/users/me/vehicles:
     get:
       summary: List the signed-in user's saved vehicles
