@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "src/**"
+      - "drizzle/**"
       - "tests/**"
       - "openapi.yaml"
       - "package.json"
@@ -16,6 +17,7 @@ on:
     branches: [main]
     paths:
       - "src/**"
+      - "drizzle/**"
       - "tests/**"
       - "openapi.yaml"
       - "package.json"
@@ -44,6 +46,7 @@ jobs:
           filters: |
             image:
               - "src/**"
+              - "drizzle/**"
               - "openapi.yaml"
               - "package.json"
               - "package-lock.json"
