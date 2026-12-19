@@ -19,8 +19,16 @@ vi.mock('../src/db/postgres.js', () => mockDb);
 vi.mock('jose', () => ({
   createRemoteJWKSet: () => null,
   jwtVerify: async (token) => {
+    if (token === 'no-role') {
+      return { payload: { sub: 'user-1', realm_access: { roles: [] } } };
+    }
     if (token !== 'valid') throw new Error('bad token');
-    return { payload: { sub: 'user-1' } };
+    return {
+      payload: {
+        sub: 'user-1',
+        realm_access: { roles: ['default-roles-charge-finder'] },
+      },
+    };
   },
 }));
 
@@ -58,6 +66,14 @@ describe('user-service API', () => {
     expect(
       (await request(app).get('/api/users/me').set('Authorization', 'Bearer nope')).status
     ).toBe(401);
+  });
+
+  it('GET /api/users/me without required realm role returns 403', async () => {
+    const res = await request(app)
+      .get('/api/users/me')
+      .set('Authorization', 'Bearer no-role');
+    expect(res.status).toBe(403);
+    expect(res.body.error).toBe('Insufficient role');
   });
 
   it('GET /api/users/me returns the user', async () => {
