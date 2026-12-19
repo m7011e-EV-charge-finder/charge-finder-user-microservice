@@ -25,7 +25,6 @@ vi.mock('jose', () => ({
 }));
 
 import app from '../src/app.js';
-import { deleteUser } from '../src/db/postgres.js';
 
 const AUTH = { Authorization: 'Bearer valid' };
 const VALID_UUID = '11111111-1111-4111-8111-111111111111';
@@ -98,10 +97,10 @@ describe('user-service API', () => {
     expect(res.body.vehicles).toHaveLength(1);
   });
 
-  it('POST /api/users/me/vehicles allows optional name and decimal minPowerKw', async () => {
+  it('POST /api/users/me/vehicles requires name and allows decimal minPowerKw', async () => {
     mockDb.createVehicle.mockResolvedValue({
       id: VALID_UUID,
-      name: null,
+      name: 'Polestar 2',
       connectorType: 'Type 2',
       minPowerKw: 7.4,
     });
@@ -109,15 +108,23 @@ describe('user-service API', () => {
     const res = await request(app)
       .post('/api/users/me/vehicles')
       .set(AUTH)
-      .send({ connectorType: 'Type 2', minPowerKw: 7.4 });
+      .send({ name: 'Polestar 2', connectorType: 'Type 2', minPowerKw: 7.4 });
 
     expect(res.status).toBe(201);
+    expect(res.body.vehicle.name).toBe('Polestar 2');
     expect(res.body.vehicle.minPowerKw).toBe(7.4);
     expect(mockDb.createVehicle).toHaveBeenCalledWith('user-1', {
-      name: null,
+      name: 'Polestar 2',
       connectorType: 'Type 2',
       minPowerKw: 7.4,
     });
+
+    const missingNameRes = await request(app)
+      .post('/api/users/me/vehicles')
+      .set(AUTH)
+      .send({ connectorType: 'Type 2', minPowerKw: 7.4 });
+
+    expect(missingNameRes.status).toBe(400);
   });
 
   it('PATCH /api/users/me/vehicles/:id updates a vehicle or returns 404/400', async () => {
@@ -192,4 +199,15 @@ describe('user-service API', () => {
     expect(res.status).toBe(204);
     expect(mockDb.deleteUser).toHaveBeenCalledWith('user-1');
   });
+
+  it('GET /api/users/me returns 503 when PostgreSQL is unavailable', async () => {
+    const err = new Error('Connection refused');
+    err.code = 'ECONNREFUSED';
+    mockDb.findOrCreateUser.mockRejectedValueOnce(err);
+
+    const res = await request(app).get('/api/users/me').set(AUTH);
+    expect(res.status).toBe(503);
+    expect(res.body.error).toMatch(/unavailable/i);
+  });
+
 });

@@ -9,5 +9,5 @@ COPY src ./src
 COPY drizzle ./drizzle
 COPY openapi.yaml ./
 
-EXPOSE 3000
+EXPOSE 3001
 CMD ["npm", "start"]

@@ -56,14 +56,14 @@ app.patch('/api/users/me', requireAuth, async (req, res) => {
     });
   }
 
-  app.delete('/api/users/me', requireAuth, async (req, res) => {
-    await deleteUser(req.user.sub);
-    return res.status(204).send();
-  });
-
   const normalized = preferredPayment === null ? null : preferredPayment.trim();
   const user = await updateUserPreferences(req.user.sub, normalized);
   return res.status(200).json({ user });
+});
+
+app.delete('/api/users/me', requireAuth, async (req, res) => {
+  await deleteUser(req.user.sub);
+  return res.status(204).send();
 });
 
 // Saved vehicles
@@ -75,9 +75,10 @@ app.get('/api/users/me/vehicles', requireAuth, async (req, res) => {
 app.post('/api/users/me/vehicles', requireAuth, async (req, res) => {
   const { name = null, connectorType, minPowerKw = 0 } = req.body ?? {};
 
-  if (name !== null && !isValidShortText(name, 100)) {
-    return res.status(400).json({ error: 'name must be null or a non-empty string (max 100 chars)' });
+  if (!isValidShortText(name, 100)) {
+    return res.status(400).json({ error: 'name must be a non-empty string (max 100 chars)' });
   }
+
   if (!isValidShortText(connectorType, 50)) {
     return res.status(400).json({ error: 'connectorType must be a non-empty string (max 50 chars)' });
   }
@@ -87,7 +88,7 @@ app.post('/api/users/me/vehicles', requireAuth, async (req, res) => {
 
   await findOrCreateUser(req.user.sub);
   const vehicle = await createVehicle(req.user.sub, {
-    name: name === null ? null : name.trim(),
+    name: name.trim(),
     connectorType: connectorType.trim(),
     minPowerKw,
   });
@@ -104,8 +105,8 @@ app.patch('/api/users/me/vehicles/:id', requireAuth, async (req, res) => {
   const updates = {};
 
   if ('name' in body) {
-    if (body.name !== null && !isValidShortText(body.name, 100)) {
-      return res.status(400).json({ error: 'name must be null or a non-empty string (max 100 chars)' });
+    if (!isValidShortText(body.name, 100)) {
+      return res.status(400).json({ error: 'name must be a non-empty string (max 100 chars)' });
     }
     updates.name = body.name === null ? null : body.name.trim();
   }
@@ -181,10 +182,23 @@ app.delete('/api/users/me/favourites/:chargerId', requireAuth, async (req, res) 
   return res.status(204).send();
 });
 
+const DB_UNAVAILABLE_CODES = new Set([
+  'ECONNREFUSED',
+  'ENOTFOUND',
+  'ETIMEDOUT',
+  '57P01', // admin_shutdown
+  '57P03', // cannot_connect_now
+]);
+
 app.use((err, _req, res, next) => {
   if (res.headersSent) return next(err);
   if (err.type === 'entity.parse.failed') {
     return res.status(400).json({ error: 'Invalid JSON body' });
+  }
+  const code = err.code || err.cause?.code;
+  if (DB_UNAVAILABLE_CODES.has(code)) {
+    console.error('Database unavailable:', err.message);
+    return res.status(503).json({ error: 'Database unavailable, please try again later' });
   }
   console.error('Unhandled error:', err.message);
   return res.status(500).json({ error: 'Internal server error' });

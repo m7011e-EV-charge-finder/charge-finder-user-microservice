@@ -32,7 +32,6 @@ components:
           format: uuid
         name:
           type: string
-          nullable: true
           maxLength: 100
           example: Polestar 2
         connectorType:
@@ -138,11 +137,10 @@ paths:
           application/json:
             schema:
               type: object
-              required: [connectorType]
+              required: [name, connectorType]
               properties:
                 name:
                   type: string
-                  nullable: true
                   maxLength: 100
                 connectorType:
                   type: string
@@ -182,7 +180,6 @@ paths:
               properties:
                 name:
                   type: string
-                  nullable: true
                   maxLength: 100
                 connectorType:
                   type: string
