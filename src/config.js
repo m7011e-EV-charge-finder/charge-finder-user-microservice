@@ -3,7 +3,7 @@ const realm = process.env.KEYCLOAK_REALM || 'charge-finder';
 const issuer = `${keycloakUrl}/realms/${realm}`;
 
 export const config = {
-  port: Number(process.env.PORT) || 3000,
+  port: Number(process.env.PORT) || 3001,
   postgres: {
     host: process.env.POSTGRES_HOST || 'localhost',
     port: Number(process.env.POSTGRES_PORT) || 5432,

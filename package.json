@@ -7,6 +7,7 @@
     "test": "vitest run --coverage"
   },
   "dependencies": {
+    "drizzle-orm": "^0.45.4",
     "express": "^5.3.0",
     "jose": "^6.3.1",
     "pg": "^8.23.1",
@@ -15,6 +16,7 @@
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^5.1.2",
+    "drizzle-kit": "^0.31.11",
     "supertest": "^7.3.2",
     "vitest": "^5.1.2"
   }
