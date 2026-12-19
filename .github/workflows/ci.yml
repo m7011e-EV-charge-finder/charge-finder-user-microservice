@@ -37,12 +37,13 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - name: Check if image inputs changed
         id: image_changes
         uses: dorny/paths-filter@v4
         with:
-          base: ${{ github.ref }}
           filters: |
             image:
               - "src/**"
@@ -74,7 +75,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and push Docker image
-        if: steps.image_changes.outputs.image == 'true'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.image_changes.outputs.image == 'true'
         uses: docker/build-push-action@v6
         with:
           context: .
@@ -90,7 +91,7 @@ jobs:
         with:
           client-id: ${{ secrets.APP_CLIENT_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
-          owner: m7011e-EV-charge-finder
+          owner: m7011e-ev-charge-finder
           repositories: charge-finder-infra
           permission-contents: write
           permission-pull-requests: write
@@ -99,7 +100,7 @@ jobs:
         if: github.ref == 'refs/heads/main' && github.event_name == 'push' && steps.image_changes.outputs.image == 'true'
         uses: actions/checkout@v7
         with:
-          repository: m7011e-EV-charge-finder/charge-finder-infra
+          repository: m7011e-ev-charge-finder/charge-finder-infra
           token: ${{ steps.app-token.outputs.token }}
           path: infra
 
@@ -112,15 +113,18 @@ jobs:
           BRANCH="deploy/user-service-${GITHUB_SHA::7}"
           git config user.name "m7011e-charge-finder-dispatcher[bot]"
           git config user.email "m7011e-charge-finder-dispatcher[bot]@users.noreply.github.com"
-          git checkout -b "$BRANCH"
+          git fetch origin "$BRANCH" --depth=1 2>/dev/null || true
+          git checkout -B "$BRANCH"
           sed -i "s|value: .* # image-tag|value: \"${GITHUB_SHA}\" # image-tag|" argocd/apps/user-app.yaml
           git add argocd/apps/user-app.yaml
           if ! git diff --cached --quiet; then
             git commit -m "Deploy user-service ${GITHUB_SHA::7}"
-            git push origin "$BRANCH"
-            gh pr create \
-              --title "Deploy user-service ${GITHUB_SHA::7}" \
-              --body "Automated image tag update from \`charge-finder-user-microservice\` commit \`${GITHUB_SHA}\`." \
-              --base main \
-              --head "$BRANCH"
+            git push -u origin "$BRANCH"
+            if gh pr list --base main --head "$BRANCH" --state open --json number --jq 'length' | grep -q '^0$'; then
+              gh pr create \
+                --title "Deploy user-service ${GITHUB_SHA::7}" \
+                --body "Automated image tag update from \`charge-finder-user-microservice\` commit \`${GITHUB_SHA}\`." \
+                --base main \
+                --head "$BRANCH"
+            fi
           fi
