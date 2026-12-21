@@ -79,6 +79,8 @@ paths:
           description: Missing or invalid token
         '500':
           description: Internal server error
+        '503':
+          description: Database unavailable
     patch:
       summary: Update the signed-in user's preferences
       security:
@@ -104,6 +106,8 @@ paths:
           description: Missing or invalid token
         '500':
           description: Internal server error
+        '503':
+          description: Database unavailable
     delete:
       summary: Permanently delete the signed-in user's profile, vehicles, and favourites
       security:
@@ -115,6 +119,8 @@ paths:
           description: Missing or invalid token
         '500':
           description: Internal server error
+        '503':
+          description: Database unavailable
   /api/users/me/vehicles:
     get:
       summary: List the signed-in user's saved vehicles
@@ -127,6 +133,8 @@ paths:
           description: Missing or invalid token
         '500':
           description: Internal server error
+        '503':
+          description: Database unavailable
     post:
       summary: Add a saved vehicle for the signed-in user
       security:
@@ -159,6 +167,8 @@ paths:
           description: Missing or invalid token
         '500':
           description: Internal server error
+        '503':
+          description: Database unavailable
   /api/users/me/vehicles/{id}:
     patch:
       summary: Update a saved vehicle owned by the signed-in user
@@ -199,6 +209,8 @@ paths:
           description: Vehicle not found
         '500':
           description: Internal server error
+        '503':
+          description: Database unavailable
     delete:
       summary: Delete a saved vehicle owned by the signed-in user
       security:
@@ -221,6 +233,8 @@ paths:
           description: Vehicle not found
         '500':
           description: Internal server error
+        '503':
+          description: Database unavailable
   /api/users/me/favourites:
     get:
       summary: List the signed-in user's favourite charging stations
@@ -233,6 +247,8 @@ paths:
           description: Missing or invalid token
         '500':
           description: Internal server error
+        '503':
+          description: Database unavailable
     post:
       summary: Save a charging station as a favourite
       security:
@@ -258,6 +274,8 @@ paths:
           description: Missing or invalid token
         '500':
           description: Internal server error
+        '503':
+          description: Database unavailable
   /api/users/me/favourites/{chargerId}:
     delete:
       summary: Remove a charging station from the signed-in user's favourites
@@ -281,3 +299,5 @@ paths:
           description: Favourite charger not found
         '500':
           description: Internal server error
+        '503':
+          description: Database unavailable
