@@ -38,6 +38,19 @@ Node.js / Express 5 microservice that manages authenticated user preferences, sa
 - **Ownership-Based Authorization:** All repository helpers in `src/db/postgres.js` scope reads, updates, and deletes to `req.user.sub` (e.g. `and(eq(vehicles.id, vehicleId), eq(vehicles.userId, userId))`).
 - **SQL Injection Prevention:** Queries are constructed with Drizzle ORM operators (`eq`, `and`, `desc`, typed `.values()` / `.set()`) over `pg` parameterized statements rather than string concatenation. Route handlers also validate UUIDs, NOBIL IDs (`/^[A-Z]{3}_\d+$/`), string lengths, numeric bounds (`0–1000` kW), and malformed JSON (`400`).
 
+## Coverage Report
+
+Backend code coverage was done using automated testing and exceeded the minimum requirement of 50% code coverage for the backend microservices.
+
+File            | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s
+----------------|---------|----------|---------|---------|---------------------------------------
+All files       |      90 |       79 |     100 |   90.75 |
+ src            |   88.67 |    77.27 |     100 |   89.52 |
+  app.js        |   88.23 |    72.22 |     100 |    89.1 | 83,86,101,109,114-117,121,196,203-204
+  config.js     |     100 |      100 |     100 |     100 |
+ src/middleware |     100 |    91.66 |     100 |     100 |
+  auth.js       |     100 |    91.66 |     100 |     100 | 16
+
 ## Local Development & Testing
 
 ```bash
